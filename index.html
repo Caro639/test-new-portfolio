@@ -102,6 +102,7 @@
         <main>
           <!-- Hero Section -->
           <section class="hero">
+            <!-- <div class="hero-sticky"> -->
             <img
               src="./images/star.svg"
               alt="Star"
@@ -112,13 +113,29 @@
             <!-- Globe tournant -->
             <div class="globe-container" id="globeContainer" data-speed="0.15">
               <!-- <div class="globe-container" id="globeContainer" data-speed="0.5"> -->
-              <img
+              <video
+                class="rotating-globe"
+                id="rotatingGlobe"
+                autoplay
+                muted
+                playsinline
+                loop
+                preload="auto"
+                onloadedmetadata="this.playbackRate = 0.75"
+                poster="./images/poster.webp"
+              >
+                <source
+                  src="./images/globe-animation-3.webm"
+                  type="video/webm"
+                />
+              </video>
+              <!-- <img
                 src="./images/terra.webp"
                 alt="Globe"
                 class="rotating-globe"
                 id="rotatingGlobe"
                 fetchpriority="high"
-              />
+              /> -->
             </div>
 
             <h1 class="hero-title" id="heroTitle">
@@ -136,6 +153,7 @@
               <span>Scroll</span>
               <div class="arrow-down"></div>
             </div>
+            <!-- </div> -->
           </section>
 
           <!-- Section À Propos -->

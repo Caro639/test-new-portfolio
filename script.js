@@ -807,71 +807,111 @@ function animateRotatingGlobe() {
   const globeContainer = document.getElementById("globeContainer");
   const heroTitle = document.querySelector(".hero-title");
 
-  // Timeline pour l'apparition du globe
-  const globeTimeline = gsap.timeline({
-    delay: 1.5,
-  });
+  // vitesse : 0.75 idéal pour du 30 fps
+  // if (globe) {
+  //   globe.playbackRate = 0.6;
+  //   globe.play().catch(() => {});
+  // }
+  // On s'assure que les métadonnées de la vidéo sont prêtes avant de lire la durée
+  const initAnimation = () => {
+    // 1. Timeline pour l'apparition du globe
+    const globeTimeline = gsap.timeline({
+      delay: 1.5,
+    });
 
-  // Apparition du globe (taille normale)
-  gsap.set(globeContainer, {
-    scale: 1,
-  });
+    // Apparition du globe (taille normale)
+    gsap.set(globeContainer, {
+      scale: 1,
+    });
 
-  globeTimeline.to(globeContainer, {
-    opacity: 1,
-    scale: 1,
-    duration: 1,
-    ease: "power3.out",
-  });
+    globeTimeline.to(globeContainer, {
+      opacity: 1,
+      scale: 1,
+      duration: 1,
+      ease: "power3.out",
+    });
 
-  // Rotation continue du globe
-  gsap.to(globe, {
-    rotation: 360,
-    duration: 20,
-    repeat: -1,
-    ease: "none",
-  });
+    // 2. Animation au scroll principale : vidéo + déplacement + scale + clip-path
+    gsap.to(globeContainer, {
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "top top",
+        end: "bottom top",
+        scrub: 1,
+        onUpdate: (self) => {
+          const progress = self.progress;
 
-  // Animation au scroll : le globe passe devant le texte avec clip-path
-  gsap.to(globeContainer, {
-    scrollTrigger: {
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: 1,
-      onUpdate: (self) => {
-        const progress = self.progress;
+          // Rotation continue du globe
+          // rotationY: 360,
+          // gsap.to(globe, {
+          //   rotation: 360,
+          //   duration: 20,
+          //   repeat: -1,
+          //   ease: "none",
+          // });
 
-        // Le globe se déplace vers le bas et grossit progressivement
-        gsap.to(globeContainer, {
-          y: progress * 400,
-          scale: 1 + progress * 1.5,
-          duration: 0.1,
-        });
+          // CONTROLES DE LA VIDÉO 3D (Remplacement de la rotation 2D/3D CSS)
+          // La vidéo avance de 0s à sa durée totale selon la progression du scroll
+          if (globe.duration) {
+            globe.currentTime = progress * globe.duration;
+          }
 
-        // Créer un effet de clip-path sur le texte (réversible)
-        // Le texte se révèle progressivement au scroll
-        const clipPercent = progress * 100;
-        heroTitle.style.clipPath = `inset(0 ${100 - clipPercent}% 0 0)`;
+          // Le globe se déplace vers le bas et grossit progressivement
+          gsap.to(globeContainer, {
+            // rotation: 360,
+            y: progress * 400,
+            rotationZ: progress * 360,
+            rotationY: progress * 0,
+            // x: progress * 100,
+            scale: 1 + progress * 1.5,
+            duration: 0.1,
+
+            // x: progress * 100,
+            // rotation: progress * 360,
+            // transformOrigin: "50% 50%",
+            // backfaceVisibility: "hidden",
+            // perspective: "650px",
+            // transformStyle: "preserve-3d",
+            // perspectiveOrigin: "50% 50%",
+
+            // duration: 20,
+            // repeat: -1,
+            // ease: "none",
+          });
+
+          // Effet de clip-path sur le texte (réversible)
+          const clipPercent = progress * 100;
+          heroTitle.style.clipPath = `inset(0 ${100 - clipPercent}% 0 0)`;
+        },
+        onLeaveBack: () => {
+          // Quand on remonte tout en haut : remise à zéro du clip-path et de la vidéo
+          heroTitle.style.clipPath = `inset(0 0% 0 0)`;
+          globe.currentTime = 0;
+        },
       },
-      onLeaveBack: () => {
-        // Quand on remonte complètement en haut, afficher le texte entièrement
-        heroTitle.style.clipPath = `inset(0 0% 0 0)`;
-      },
-    },
-  });
+    });
+  };
 
   // Effet de parallaxe supplémentaire
-  gsap.to(globe, {
-    rotationY: 180,
-    scrollTrigger: {
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: 2,
-    },
-  });
+  // gsap.to(globe, {
+  //   rotationY: 360,
+  //   scrollTrigger: {
+  //     trigger: ".hero",
+  //     start: "top top",
+  //     end: "bottom top",
+  //     scrub: 2,
+  //   },
+  // });
+
+  // Chargement sécurisé des métadonnées de la vidéo
+  if (globe.readyState >= 1) {
+    initAnimation();
+  } else {
+    globe.addEventListener("loadedmetadata", initAnimation);
+  }
 }
+// Lancement au chargement du DOM
+// document.addEventListener("DOMContentLoaded", animateRotatingGlobe);
 
 // ===== ANIMATION DE L'ÉTOILE FLOTTANTE =====
 function animateFloatingStar() {

@@ -81,7 +81,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine on
     RewriteCond %{HTTP_REFERER} !^$
-    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?localhost/test-ozya-www/ [NC]
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?localhost/test-new-scroll-portfolio/ [NC]
     RewriteRule \.(jpg|jpeg|png|gif|webp|svg)$ - [F,NC]
 </IfModule>
 
