@@ -10,6 +10,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Oxanium";
+  src: url("fonts/oxanium-v21-latin-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 body {
   background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%)
     no-repeat;
@@ -543,8 +551,8 @@ body {
 .globe-container {
   position: absolute;
   /* width: 300px; */
-  width: 650px;
-  height: 650px;
+  width: 800px;
+  height: auto;
   /* height: 300px; */
   top: 50%;
   left: 50%;
@@ -552,6 +560,8 @@ body {
   z-index: 1;
   /* z-index: 1; */
   opacity: 0;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
   pointer-events: none;
 }
 
@@ -562,8 +572,7 @@ body {
   height: 100%;
   /* height: auto; */
   object-fit: contain;
-  filter: drop-shadow(0 0 30px rgba(173, 69, 198, 0.5));
-  will-change: transform;
+  /* filter: drop-shadow(0 0 30px rgba(173, 69, 198, 0.5)); */
 }
 
 /* ===== SCROLL INDICATOR ===== */
@@ -727,7 +736,7 @@ section {
   line-height: 1.8;
   margin-bottom: 1.5rem;
   color: #e0e0e0;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 .about-stats {
@@ -767,7 +776,7 @@ section {
   font-size: 1rem;
   color: #e0e0e0;
   margin-top: 10px;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 h2 {
@@ -803,7 +812,7 @@ h2 {
   font-size: clamp(1rem, 2vw, 1.5rem);
   color: #ffffff;
   line-height: 1.6;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 .worm-wrap {
@@ -1017,7 +1026,7 @@ h2 {
 
 .project-why h4 {
   color: #ad45c6;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   margin: 16px auto 0 auto;
@@ -1028,7 +1037,7 @@ h2 {
   align-items: center;
   gap: 8px;
   color: #ad45c6;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -1066,7 +1075,7 @@ h2 {
   border: 1px solid rgba(173, 69, 198, 0.25);
   border-radius: 12px;
   color: #e0e0e0;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
   font-size: 0.95rem;
   line-height: 1.6; */
 }
@@ -1121,8 +1130,8 @@ h2 {
   line-height: 1.8;
   margin-bottom: 20px;
   /* margin-bottom: 30px; */
-  font-family: Arial, sans-serif;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-family: "Oxanium", sans-serif;
+  font-size: clamp(0.9rem, 2vw, 1rem);
 }
 
 .project-tech {
@@ -1572,7 +1581,7 @@ h2 {
   line-height: 1.6;
   margin-bottom: 40px;
   color: #e0e0e0;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 .contact-details {
@@ -1587,7 +1596,7 @@ h2 {
   gap: 15px;
   font-size: 1.1rem;
   color: #e0e0e0;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 .contact-icon {
@@ -1623,7 +1632,7 @@ h2 {
   border-radius: 10px;
   color: #ffffff;
   font-size: 1rem;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
   transition: all 0.3s ease;
 }
 
@@ -1781,7 +1790,7 @@ h2 {
 
 .footer p {
   color: #e0e0e0;
-  font-family: Arial, sans-serif;
+  font-family: "Oxanium", sans-serif;
 }
 
 /* test CSS compétences */
@@ -2238,7 +2247,7 @@ h2 {
   }
 
   .project-content p {
-    font-size: 0.95rem;
+    /* font-size: 0.95rem; */
     line-height: 1.6;
     margin-bottom: 20px;
   }

@@ -111,7 +111,8 @@
             />
 
             <!-- Globe tournant -->
-            <div class="globe-container" id="globeContainer" data-speed="0.15">
+            <div class="globe-container" id="globeContainer">
+              <!-- <div class="globe-container" id="globeContainer" data-speed="0.15"> -->
               <!-- <div class="globe-container" id="globeContainer" data-speed="0.5"> -->
               <video
                 class="rotating-globe"
@@ -121,11 +122,11 @@
                 playsinline
                 loop
                 preload="auto"
-                onloadedmetadata="this.playbackRate = 0.75"
+                onloadedmetadata="this.playbackRate = 0.6"
                 poster="./images/poster.webp"
               >
                 <source
-                  src="./images/globe-animation-3.webm"
+                  src="./images/globe-animation-floating.webm"
                   type="video/webm"
                 />
               </video>
@@ -203,11 +204,11 @@
                 </div>
                 <div class="about-stats" data-scroll>
                   <div class="stat-item">
-                    <span class="stat-number" data-target="2">0</span>
+                    <span class="stat-number" data-target="3">0</span>
                     <span class="stat-label">Années d'expérience</span>
                   </div>
                   <div class="stat-item">
-                    <span class="stat-number" data-target="50">0</span>
+                    <span class="stat-number" data-target="60">0</span>
                     <span class="stat-label">Repositories Github</span>
                   </div>
                   <div class="stat-item">
