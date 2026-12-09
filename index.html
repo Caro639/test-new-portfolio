@@ -16,89 +16,160 @@
       type="font/woff2"
       crossorigin
     />
-    <link
+    <!-- <link
+      rel="preload"
+      href="./fonts/oxanium-v21-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    /> -->
+    <!-- <link
       rel="preload"
       as="image"
       href="./images/terra.webp"
       fetchpriority="high"
-    />
-    <link rel="icon" href="./favicon_terra.ico" type="image/x-icon" />
-    <link rel="preload" href="./images/logo.webp" as="image" />
+    /> -->
+    <link rel="icon" href="./favicon-.ico" type="image/x-icon" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <!-- <link rel="manifest" href="/site.webmanifest"> -->
+    <link rel="preload" href="./images/logo-ozya-.webp" as="image" />
+    <!-- <link rel="preload" href="./images/logo.webp" as="image" /> -->
     <link rel="canonical" href="https://www.web-developer.ozya.fr/" />
     <title>Développeur web à Clermont-Ferrand - Riom</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.web-developer.ozya.fr/#website",
+            "url": "https://www.web-developer.ozya.fr/",
+            "name": "Ozya - Portfolio de Carole Werner",
+            "inLanguage": "fr-FR"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://www.web-developer.ozya.fr/#person",
+            "name": "Carole Werner",
+            "alternateName": "Ozya",
+            "jobTitle": "Développeuse web",
+            "url": "https://www.web-developer.ozya.fr/",
+            "image": "https://www.web-developer.ozya.fr/images/logo.webp",
+            "address": {
+              "@type": "PostalAddress",
+              "addressRegion": "Puy-de-Dôme",
+              "addressCountry": "FR"
+            },
+            "knowsAbout": [
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Symfony",
+              "Node.js",
+              "GSAP",
+              "Three.js",
+              "WordPress"
+            ],
+            "sameAs": [
+              "https://github.com/Caro639",
+              "https://www.linkedin.com/in/carole-werner-096a9b212"
+            ]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://www.web-developer.ozya.fr/#service",
+            "name": "Ozya - Développeuse web",
+            "url": "https://www.web-developer.ozya.fr/",
+            "description": "Création de sites internet modernes et performants : site vitrine, e-commerce, développement sur mesure, SEO.",
+            "areaServed": ["Clermont-Ferrand", "Riom", "Puy-de-Dôme"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressRegion": "Puy-de-Dôme",
+              "addressCountry": "FR"
+            },
+            "founder": { "@id": "https://www.web-developer.ozya.fr/#person" }
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>
+    <!-- Menu hors de #smooth-wrapper : ScrollSmoother transforme son contenu, ce qui
+         casserait position: fixed. Ici le menu reste réellement fixe. -->
+    <div class="menu">
+      <header>
+        <a href="/">
+          <img
+            src="./images/logo-ozya-.webp"
+            alt="Accueil"
+            class="logo"
+            width="200"
+            height="76"
+          />
+        </a>
+      </header>
+
+      <!-- Bouton hamburger (visible sur mobile/tablette) -->
+      <button
+        class="hamburger"
+        id="hamburger"
+        aria-label="Menu"
+        aria-expanded="false"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <!-- Menu de navigation desktop -->
+      <nav class="nav-desktop">
+        <ul>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="#about">À Propos</a></li>
+          <li><a href="#projects">Projets</a></li>
+          <li><a href="#competences">Compétences</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Menu mobile plein écran -->
+    <div class="nav-mobile-overlay" id="navMobileOverlay">
+      <!-- Bouton de fermeture -->
+      <button class="close-menu" id="closeMenu" aria-label="Fermer le menu">
+        <span class="close-line"></span>
+        <span class="close-line"></span>
+      </button>
+
+      <div class="nav-mobile-content">
+        <nav class="nav-mobile">
+          <ul>
+            <li><a href="/">Accueil</a></li>
+            <li><a href="#about">À Propos</a></li>
+            <li><a href="#projects">Projets</a></li>
+            <li><a href="#competences">Compétences</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+        <!-- Particules décoratives -->
+        <div class="nav-particles">
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+          <div class="particle"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="smooth-wrapper">
       <div id="smooth-content">
-        <div class="menu">
-          <header>
-            <a href="/">
-              <img
-                src="./images/logo.webp"
-                alt="Accueil"
-                class="logo"
-                width="200"
-                height="56"
-              />
-            </a>
-          </header>
-
-          <!-- Bouton hamburger (visible sur mobile/tablette) -->
-          <button
-            class="hamburger"
-            id="hamburger"
-            aria-label="Menu"
-            aria-expanded="false"
-          >
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-          </button>
-
-          <!-- Menu de navigation desktop -->
-          <nav class="nav-desktop">
-            <ul>
-              <li><a href="/">Accueil</a></li>
-              <li><a href="#about">À Propos</a></li>
-              <li><a href="#projects">Projets</a></li>
-              <li><a href="#skills">Compétences</a></li>
-              <li><a href="#contact">Contact</a></li>
-            </ul>
-          </nav>
-        </div>
-
-        <!-- Menu mobile plein écran -->
-        <div class="nav-mobile-overlay" id="navMobileOverlay">
-          <!-- Bouton de fermeture -->
-          <button class="close-menu" id="closeMenu" aria-label="Fermer le menu">
-            <span class="close-line"></span>
-            <span class="close-line"></span>
-          </button>
-
-          <div class="nav-mobile-content">
-            <nav class="nav-mobile">
-              <ul>
-                <li><a href="/">Accueil</a></li>
-                <li><a href="#about">À Propos</a></li>
-                <li><a href="#projects">Projets</a></li>
-                <li><a href="#skills">Compétences</a></li>
-                <li><a href="#contact">Contact</a></li>
-              </ul>
-            </nav>
-            <!-- Particules décoratives -->
-            <div class="nav-particles">
-              <div class="particle"></div>
-              <div class="particle"></div>
-              <div class="particle"></div>
-              <div class="particle"></div>
-              <div class="particle"></div>
-              <div class="particle"></div>
-              <div class="particle"></div>
-            </div>
-          </div>
-        </div>
-
         <main>
           <!-- Hero Section -->
           <section class="hero">
@@ -121,8 +192,9 @@
                 muted
                 playsinline
                 loop
+                aria-hidden="true"
+                disablepictureinpicture
                 preload="auto"
-                onloadedmetadata="this.playbackRate = 0.6"
                 poster="./images/poster.webp"
               >
                 <source
@@ -139,6 +211,25 @@
               /> -->
             </div>
 
+            <!-- Champ d'étoiles + galaxie (canvas, derrière le globe) -->
+            <canvas
+              class="starfield"
+              id="starfield"
+              aria-hidden="true"
+            ></canvas>
+
+            <!-- Portail : lueur, puis fond sombre qui s'ouvre sur la présentation -->
+            <div class="hero-portal" aria-hidden="true">
+              <div class="portal-flash"></div>
+              <div class="portal-iris"></div>
+              <div class="portal-intro">
+                <p class="intro-kicker">Portfolio</p>
+                <p class="intro-question">Qui suis-je ?</p>
+                <p class="intro-title">Développeuse web</p>
+                <p class="intro-sub">Carole · Puy-de-Dôme</p>
+              </div>
+            </div>
+
             <h1 class="hero-title" id="heroTitle">
               <div class="title-line">
                 <span class="word">Développeur</span>
@@ -150,7 +241,7 @@
                 <span class="word">Puy-de-Dôme</span>
               </div>
             </h1>
-            <div class="scroll-indicator" data-speed="1.3">
+            <div class="scroll-indicator">
               <span>Scroll</span>
               <div class="arrow-down"></div>
             </div>
@@ -163,28 +254,16 @@
             <div class="floating-elements" id="pluginsWrap">
               <img
                 src="./images/terra.webp"
-                alt="Globe"
+                alt=""
                 class="float-globe"
-                loading="lazy"
-                data-speed="0.6"
-                data-lag="0.2"
               />
-              <div
-                class="float-circle circle-1"
-                data-speed="1.4"
-                data-lag="0.25"
-              ></div>
-              <div
-                class="float-circle circle-2"
-                data-speed="0.7"
-                data-lag="0.15"
-              ></div>
-              <div class="float-shape shape-o" data-speed="1.2" data-lag="0.2">
-                O
-              </div>
+              <div class="float-circle circle-1"></div>
+              <div class="float-circle circle-2"></div>
+              <div class="float-shape shape-o">O</div>
             </div>
 
             <div class="container">
+              <!-- <div class="container" data-lag="0.5"> -->
               <h2 class="section-title" data-scroll>
                 <!-- <h2 class="section-title" data-scroll data-speed="0.9"> -->
                 À Propos
@@ -225,7 +304,7 @@
 
           <!-- Animation Ver et Cercle 3D -->
           <section class="worm-animation-section">
-            <div class="worm-text-content" data-speed="0.85">
+            <div class="worm-text-content" data-speed="0.8">
               <!-- <div class="worm-text-content" data-speed="0.95"> -->
               <h2>Graphisme et Développement Web</h2>
               <p>
@@ -234,7 +313,7 @@
               </p>
             </div>
             <div class="worm-wrap">
-              <!-- <div class="worm-wrap" data-speed="0.7" data-lag="0.25"> -->
+              <!-- <div class="worm-wrap" data-speed="0.7"> -->
               <!-- SVG du chemin que le cercle va suivre -->
               <svg
                 class="worm-path-svg"
@@ -248,28 +327,26 @@
                 <defs>
                   <lineargradient
                     id="wormGradient"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
+                    x1="10"
+                    y1="0"
+                    x2="140"
+                    y2="0"
                     gradientUnits="userSpaceOnUse"
                   >
                     <stop offset="0%" class="worm-stop-1" />
-                    <stop offset="20%" class="worm-stop-2" />
-                    <stop offset="40%" class="worm-stop-3" />
-                    <stop offset="60%" class="worm-stop-4" />
-                    <stop offset="80%" class="worm-stop-3" />
+                    <stop offset="25%" class="worm-stop-2" />
+                    <stop offset="50%" class="worm-stop-3" />
+                    <stop offset="75%" class="worm-stop-2" />
                     <stop offset="100%" class="worm-stop-1" />
                   </lineargradient>
                 </defs>
                 <!-- Ombre pour donner du volume -->
                 <path
+                  class="worm-shadow"
                   d="M 75,20 C 50,80 100,140 75,200 C 50,260 100,320 75,380 C 50,420 75,440 75,450"
                   fill="none"
-                  stroke="#6a1b9a"
-                  stroke-width="32"
+                  stroke-width="36"
                   stroke-linecap="round"
-                  opacity="0.3"
                 />
                 <!-- Couche principale avec dégradé -->
                 <path
@@ -278,6 +355,23 @@
                   fill="none"
                   stroke="url(#wormGradient)"
                   stroke-width="30"
+                  stroke-linecap="round"
+                />
+                <!-- Ombre intérieure (côté droit) et reflet (côté gauche) -->
+                <path
+                  class="worm-rim"
+                  transform="translate(9 0)"
+                  d="M 75,20 C 50,80 100,140 75,200 C 50,260 100,320 75,380 C 50,420 75,440 75,450"
+                  fill="none"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="worm-highlight"
+                  transform="translate(-7 0)"
+                  d="M 75,20 C 50,80 100,140 75,200 C 50,260 100,320 75,380 C 50,420 75,440 75,450"
+                  fill="none"
+                  stroke-width="7"
                   stroke-linecap="round"
                 />
               </svg>
@@ -295,7 +389,7 @@
                 Projets
               </h2>
 
-              <!-- Project items avec animation horizontale -->
+              <!-- project items avec animation -->
               <div class="mesmerising-projects">
                 <div class="project-item">
                   <div class="project-visual">
@@ -562,11 +656,7 @@
                   <div class="project-visual">
                     <div class="project-number">06</div>
                     <div class="project-image-wrapper" data-speed="1.15">
-                      <div class="project-reveal-image">
-                        <span class="project-placeholder-label"
-                          >Aperçu à venir</span
-                        >
-                      </div>
+                      <div class="project-reveal-image"></div>
                     </div>
                   </div>
                   <div class="project-content">
@@ -574,7 +664,7 @@
                     <p>
                       Multiples sessions simultanées de jeux "BlindTest musical
                       multi-joueurs" utilisant l'intelligence artificielle API
-                      Mistral AI et API Deezer.
+                      Mistral AI et l'API Deezer pour la musique.
                     </p>
                     <div class="project-tech">
                       <span>React</span>
@@ -586,21 +676,31 @@
                     <div class="project-why">
                       <h4>&lt;Pourquoi cette stack ?&gt;</h4>
                       <p>
-                        Explique ici pourquoi tu as choisi cette stack : quel
-                        problème elle résout et ce qu'elle apporte par rapport
-                        aux alternatives.
+                        Cette stack permet de gérer efficacement les sessions
+                        multi-joueurs en temps réel avec React pour l'interface,
+                        Symfony pour le backend, et Mercure pour la
+                        communication en temps réel. Elle offre une solution
+                        robuste et évolutive pour notre application de BlindTest
+                        musical.
                       </p>
                     </div>
                     <!-- </details> -->
                     <div class="project-links">
-                      <a class="project-btn" aria-disabled="true" tabindex="-1">
+                      <a
+                        href="https://github.com/Caro639/music_quizz_ai"
+                        aria-label="Découvrez le code source BlindTest Zik Ai sur GitHub"
+                        target="_blank"
+                        rel="noopener"
+                        referrerpolicy="no-referrer"
+                        class="project-btn"
+                      >
                         <svg viewBox="0 0 24 24" fill="currentColor" role="img">
-                          <title>Lien à venir</title>
+                          <title>Voir le code source</title>
                           <path
                             d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.137 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"
                           />
                         </svg>
-                        Bientôt disponible
+                        GitHub
                       </a>
                     </div>
                   </div>
@@ -1158,28 +1258,26 @@
                 <defs>
                   <lineargradient
                     id="wormGradientContact"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
+                    x1="10"
+                    y1="0"
+                    x2="140"
+                    y2="0"
                     gradientUnits="userSpaceOnUse"
                   >
                     <stop offset="0%" class="worm-stop-1" />
-                    <stop offset="20%" class="worm-stop-2" />
-                    <stop offset="40%" class="worm-stop-3" />
-                    <stop offset="60%" class="worm-stop-4" />
-                    <stop offset="80%" class="worm-stop-3" />
+                    <stop offset="25%" class="worm-stop-2" />
+                    <stop offset="50%" class="worm-stop-3" />
+                    <stop offset="75%" class="worm-stop-2" />
                     <stop offset="100%" class="worm-stop-1" />
                   </lineargradient>
                 </defs>
                 <!-- Ombre pour donner du volume -->
                 <path
+                  class="worm-shadow"
                   d="M 75,20 C 50,60 100,100 75,140 C 50,180 100,220 75,260 C 60,280 75,290 75,300"
                   fill="none"
-                  stroke="#6a1b9a"
-                  stroke-width="32"
+                  stroke-width="36"
                   stroke-linecap="round"
-                  opacity="0.3"
                 />
                 <!-- Couche principale avec dégradé -->
                 <path
@@ -1188,6 +1286,23 @@
                   fill="none"
                   stroke="url(#wormGradientContact)"
                   stroke-width="30"
+                  stroke-linecap="round"
+                />
+                <!-- Ombre intérieure (côté droit) et reflet (côté gauche) -->
+                <path
+                  class="worm-rim"
+                  transform="translate(9 0)"
+                  d="M 75,20 C 50,60 100,100 75,140 C 50,180 100,220 75,260 C 60,280 75,290 75,300"
+                  fill="none"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="worm-highlight"
+                  transform="translate(-7 0)"
+                  d="M 75,20 C 50,60 100,100 75,140 C 50,180 100,220 75,260 C 60,280 75,290 75,300"
+                  fill="none"
+                  stroke-width="7"
                   stroke-linecap="round"
                 />
               </svg>
@@ -1203,17 +1318,17 @@
                       />
                       <stop
                         offset="40%"
-                        stop-color="rgb(173, 69, 198)"
+                        stop-color="rgb(176, 42, 245)"
                         stop-opacity="0.3"
                       />
                       <stop
                         offset="70%"
-                        stop-color="rgb(173, 69, 198)"
+                        stop-color="rgb(176, 42, 245)"
                         stop-opacity="0.6"
                       />
                       <stop
                         offset="100%"
-                        stop-color="rgb(173, 69, 198)"
+                        stop-color="rgb(176, 42, 245)"
                         stop-opacity="0"
                       />
                     </radialgradient>
@@ -1403,48 +1518,60 @@
                         />
                       </svg>
                     </a>
-                    <a href="#" class="social-icon" aria-label="Twitter">
+                    <!-- <a href="#" class="social-icon" aria-label="Twitter">
                       <svg viewBox="0 0 24 24" fill="currentColor" role="img">
                         <title>voir le profil Twitter</title>
                         <path
                           d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"
                         />
                       </svg>
-                    </a>
+                    </a> -->
                   </div>
                 </div>
               </div>
             </div>
           </section>
-
-          <!-- Bouton retour en haut -->
-          <button
-            id="scrollToTop"
-            class="scroll-to-top"
-            aria-label="Retour en haut"
-            type="button"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              role="img"
-            >
-              <title>Retour en haut de la page</title>
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
-          </button>
         </main>
 
         <!-- Footer -->
         <footer class="footer">
-          <p>© 2026 Ozya - Portfolio - Tous droits réservés</p>
+          <p>
+            © <span id="currentYear">2026</span> -
+            <img
+              src="./images/logo-ozya-small.webp"
+              alt="Ozya"
+              class="footer-logo"
+              width="990"
+              height="168"
+              loading="lazy"
+            />
+            - Portfolio - Tous droits réservés
+          </p>
         </footer>
       </div>
       <!-- Fin de #smooth-content -->
     </div>
     <!-- Fin de #smooth-wrapper -->
+
+    <!-- Bouton retour en haut : hors de #smooth-wrapper (sinon le transform de
+         ScrollSmoother casse son position: fixed) -->
+    <button
+      id="scrollToTop"
+      class="scroll-to-top"
+      aria-label="Retour en haut"
+      type="button"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        role="img"
+      >
+        <title>Retour en haut de la page</title>
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
 
     <!-- Préconnexion au CDN JSDelivr pour accélérer le chargement des scripts -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

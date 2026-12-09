@@ -1,5 +1,24 @@
+// Le menu est fixe (hors du flux) : le hero est décalé de sa hauteur via --menu-h
+function syncMenuOffset() {
+  const menu = document.querySelector(".menu");
+  if (menu) {
+    document.documentElement.style.setProperty(
+      "--menu-h",
+      menu.offsetHeight + "px",
+    );
+  }
+}
+
 // ===== VARIABLE POUR L'INSTANCE SCROLLSMOOTHER =====
 let smoother;
+
+// État partagé hero -> champ d'étoiles : 0 = ciel calme, 1 = vitesse lumière
+const heroFx = { warp: 0 };
+
+// Réglage système "réduire les animations" (accessibilité, WCAG 2.2.2 / 2.3.3)
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 
 // ===== FONCTION POUR DIVISER LE TEXTE EN LETTRES =====
 function splitTextToChars(element) {
@@ -177,98 +196,19 @@ function setupScrollAnimations() {
     });
   });
 
-  // Animation horizontale des compétences au scroll (uniquement desktop)
-  const skillsContainer = document.querySelector(
-    ".skills-horizontal-container",
-  );
-  const skillsWrapper = document.querySelector(".skills-horizontal-wrapper");
-  const isDesktop = window.innerWidth > 768;
-
-  // Calculer la largeur totale du container
-  if (skillsContainer && skillsWrapper && isDesktop) {
-    const getScrollAmount = () => {
-      const containerWidth = skillsContainer.scrollWidth;
-      const wrapperWidth = skillsWrapper.offsetWidth;
-      return -(containerWidth - wrapperWidth);
-    };
-
-    // Animation de scroll horizontal
-    const skillsScrollTrigger = gsap.to(skillsContainer, {
-      x: getScrollAmount,
-      ease: "none",
-      scrollTrigger: {
-        id: "skills-horizontal",
-        trigger: ".skills-section",
-        start: "top top",
-        end: () => `+=${skillsContainer.scrollWidth * 0.4}`,
-        pin: true,
-        scrub: 0.3,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    // Animation des cartes individuelles au scroll
-    gsap.utils.toArray(".skill-card").forEach((card, index) => {
-      // Rotation légère et apparition progressive
-      gsap.fromTo(
-        card,
-        {
-          rotateY: 15,
-          opacity: 0.6,
-          scale: 0.9,
-        },
-        {
-          rotateY: 0,
-          opacity: 1,
-          scale: 1,
-          scrollTrigger: {
-            trigger: card,
-            containerAnimation: gsap.getById(
-              ScrollTrigger.getAll().find(
-                (st) => st.vars.trigger === ".skills-section",
-              ),
-            ),
-            start: "left center",
-            end: "right center",
-            scrub: 1,
-          },
-        },
-      );
-    });
-  } else if (skillsContainer) {
-    // Animations modernes pour mobile : fade-in + slide-up
-    gsap.utils.toArray(".skill-card").forEach((card, index) => {
-      gsap.fromTo(
-        card,
-        {
-          opacity: 0,
-          y: 60,
-          scale: 0.95,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top bottom-=100",
-            end: "top center",
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
-    });
-  }
-
   // Animation du ver dans la section contact
   const pathContact = document.getElementById("wormPathContact");
   const circleContact = document.getElementById("movingCircleContact");
   const wormWrapContact = document.querySelector(".worm-wrap-contact");
   const svgContact = document.querySelector(".worm-path-svg-contact");
 
-  if (pathContact && circleContact && wormWrapContact && svgContact) {
+  if (
+    pathContact &&
+    circleContact &&
+    wormWrapContact &&
+    svgContact &&
+    !prefersReducedMotion
+  ) {
     const pathLength = pathContact.getTotalLength();
     const viewBox = svgContact.viewBox.baseVal;
 
@@ -374,7 +314,7 @@ function setupScrollAnimations() {
       } else {
         window.scrollTo({
           top: 0,
-          behavior: "smooth",
+          behavior: prefersReducedMotion ? "auto" : "smooth",
         });
       }
     });
@@ -402,29 +342,6 @@ function setupScrollAnimations() {
       trigger: ".contact-form",
       start: "top 75%",
       toggleActions: "play none none none",
-    },
-  });
-
-  // Parallaxe sur le hero au scroll
-  gsap.to(".hero-title", {
-    y: 200,
-    opacity: 0.3,
-    scrollTrigger: {
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
-    },
-  });
-
-  gsap.to(".floating-star", {
-    y: 150,
-    rotation: 720,
-    scrollTrigger: {
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
     },
   });
 }
@@ -456,12 +373,31 @@ function setupSmoothScroll() {
       e.preventDefault();
       const target = document.querySelector(this.getAttribute("href"));
 
-      if (target && smoother) {
-        // Offset adapté selon la section
-        const offset = target.id === "skills" ? 0 : 80;
+      if (target) {
+        let offset = 0;
+        if (target.id !== "competences") {
+          const title = target.querySelector(".section-title, h2");
+          let titleTop = 0;
+          for (
+            let el = title;
+            el && target.contains(el) && el !== target;
+            el = el.offsetParent
+          ) {
+            titleTop += el.offsetTop;
+          }
+          const menuH = document.querySelector(".menu")?.offsetHeight || 80;
+          offset = menuH + 24 - titleTop;
+        }
 
-        // Utiliser ScrollSmoother pour un scroll encore plus fluide
-        smoother.scrollTo(target, true, `top ${offset}px`);
+        if (smoother) {
+          smoother.scrollTo(target, true, `top ${offset}px`);
+        } else {
+          // Sans ScrollSmoother (animations réduites) : saut direct, sans défilement animé
+          window.scrollTo({
+            top: target.getBoundingClientRect().top + window.scrollY - offset,
+            behavior: "auto",
+          });
+        }
       }
     });
   });
@@ -474,7 +410,7 @@ function animateWormPath() {
   const section = document.querySelector(".worm-animation-section");
   const svg = document.querySelector(".worm-path-svg");
 
-  if (!path || !circle || !section || !svg) {
+  if (!path || !circle || !section || !svg || prefersReducedMotion) {
     console.log("Éléments manquants:", { path, circle, section, svg });
     return;
   }
@@ -529,170 +465,85 @@ function animateWormPath() {
   });
 }
 
-// ===== ANIMATION DES ÉLÉMENTS FLOTTANTS =====
+// ===== ÉLÉMENTS FLOTTANTS (section À propos) =====
+// Pas de data-speed sur ces éléments : ce sont ces tweens qui les déplacent
+// (sinon ScrollSmoother et GSAP écrivent tous deux la propriété transform).
 function animateFloatingElements() {
-  const floatGlobe = document.querySelector(".float-globe");
   const circle1 = document.querySelector(".circle-1");
   const circle2 = document.querySelector(".circle-2");
   const shapeO = document.querySelector(".float-shape");
+  const floatGlobe = document.querySelector(".float-globe");
+  const items = [floatGlobe, circle1, circle2, shapeO].filter(Boolean);
+  if (!items.length || prefersReducedMotion) return;
 
-  // Timeline pour les éléments flottants
-  const tl = gsap.timeline({
+  const scrollConfig = {
+    trigger: ".about-section",
+    start: "top 80%",
+    end: "bottom 20%",
+    // ScrollSmoother lisse déjà le scroll : un scrub avec délai s'y ajoute et
+    // fait "ramer" les éléments (rattrapage en saccades, surtout après un clic
+    // sur une ancre du menu).
+    scrub: true,
+  };
+
+  // ease "none" : avec l'ease par défaut (power1.out) le mouvement est
+  // 2x plus rapide au début de la section puis se fige, ce qui donne des
+  // à-coups pendant la descente. Linéaire = vitesse constante avec le scroll.
+  const scrubDefaults = { ease: "none", scrollTrigger: scrollConfig };
+
+  // Apparition en fondu à l'entrée de la section
+  gsap.to(items, {
+    opacity: 1,
+    duration: 0.8,
+    stagger: 0.2,
+    ease: "power2.out",
     scrollTrigger: {
       trigger: ".about-section",
       start: "top 80%",
-      end: "bottom 20%",
-      scrub: 1,
-      onEnter: () => {
-        // Animer l'apparition des éléments
-        gsap.to([floatGlobe, circle1, circle2, shapeO], {
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.2,
-          ease: "power2.out",
-        });
-      },
+      toggleActions: "play none none none",
     },
   });
 
-  // Animation du globe - déplacement horizontal
-  gsap.to(floatGlobe, {
-    x: "120vw",
-    rotation: 360,
-    scrollTrigger: {
-      trigger: ".about-section",
-      start: "top 80%",
-      end: "bottom 20%",
-      scrub: 1,
-    },
-  });
+  // Globe : traverse la section de gauche à droite en tournant
+  if (floatGlobe) {
+    gsap.to(floatGlobe, {
+      x: "120vw",
+      rotation: 360,
+      ...scrubDefaults,
+    });
+  }
 
-  // Animation cercle 1 - déplacement diagonal
+  // Cercle 1 : déplacement diagonal
   gsap.to(circle1, {
     x: "-120vw",
     y: -200,
     rotation: 180,
     scale: 1.5,
-    scrollTrigger: {
-      trigger: ".about-section",
-      start: "top 80%",
-      end: "bottom 20%",
-      scrub: 1,
-    },
+    ...scrubDefaults,
   });
 
-  // Animation cercle 2 - déplacement vertical
+  // Cercle 2 : déplacement vertical
   gsap.to(circle2, {
     y: 400,
     x: -100,
     scale: 0.5,
-    scrollTrigger: {
-      trigger: ".about-section",
-      start: "top 80%",
-      end: "bottom 20%",
-      scrub: 1,
-    },
+    ...scrubDefaults,
   });
 
-  // Animation du O - rotation et déplacement
+  // Le "O" : rotation et déplacement
   gsap.to(shapeO, {
     x: -300,
     y: 500,
     rotation: 720,
     scale: 0.5,
-    scrollTrigger: {
-      trigger: ".about-section",
-      start: "top 80%",
-      end: "bottom 20%",
-      scrub: 1,
-    },
+    ...scrubDefaults,
   });
 }
-
-// ===== CURSEUR PERSONNALISÉ AVEC EFFET NÉON =====
-function initCustomCursor() {
-  // Désactiver le curseur personnalisé sur les appareils tactiles
-  if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
-    // console.log("Appareil tactile détecté - curseur personnalisé désactivé");
-    return;
-  }
-
-  // console.log("Initialisation du curseur personnalisé...");
-
-  // Créer les éléments du curseur avec effet 3D
-  const cursor = document.createElement("div");
-  cursor.className = "custom-cursor";
-  cursor.style.cssText =
-    "position: fixed; width: 28px; height: 28px; border-radius: 50%; pointer-events: none; z-index: 99999; " +
-    "background: radial-gradient(circle at 30% 30%, #ff69d4, #ad45c6 40%, #8a2be2 70%, #4b0082); " +
-    "box-shadow: 0 0 20px rgba(173, 69, 198, 1), 0 0 40px rgba(173, 69, 198, 0.6), " +
-    "inset -5px -5px 10px rgba(0, 0, 0, 0.5), inset 5px 5px 10px rgba(255, 255, 255, 0.3); " +
-    "opacity: 1; transition: transform 0.2s ease;";
-
-  const cursorGlow = document.createElement("div");
-  cursorGlow.className = "cursor-glow";
-  cursorGlow.style.cssText =
-    "position: fixed; width: 180px; height: 180px; background: radial-gradient(circle, rgba(173, 69, 198, 0.18) 0%, transparent 70%); border-radius: 50%; pointer-events: none; z-index: 99998; mix-blend-mode: screen; opacity: 1;";
-
-  document.body.appendChild(cursor);
-  document.body.appendChild(cursorGlow);
-
-  // console.log("Éléments curseur créés:", cursor, cursorGlow);
-
-  // Variables pour suivi fluide de la souris
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-
-  // Capturer la position de la souris
-  document.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
-
-  // Utiliser requestAnimationFrame pour un suivi ultra-fluide et précis
-  function updateCursorPosition() {
-    cursor.style.left = mouseX + "px";
-    cursor.style.top = mouseY + "px";
-    cursor.style.transform = "translate(-50%, -50%)";
-
-    cursorGlow.style.left = mouseX + "px";
-    cursorGlow.style.top = mouseY + "px";
-    cursorGlow.style.transform = "translate(-50%, -50%)";
-
-    requestAnimationFrame(updateCursorPosition);
-  }
-
-  requestAnimationFrame(updateCursorPosition);
-
-  // Effet hover sur les éléments interactifs
-  const interactiveElements = document.querySelectorAll(
-    "a, button, .project-item, .skill-card, input, textarea",
-  );
-
-  interactiveElements.forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-      cursor.classList.add("hover");
-    });
-
-    el.addEventListener("mouseleave", () => {
-      cursor.classList.remove("hover");
-    });
-  });
-
-  // Masquer le curseur quand la souris quitte la fenêtre
-  document.addEventListener("mouseleave", () => {
-    cursor.style.opacity = "0";
-    cursorGlow.style.opacity = "0";
-  });
-
-  document.addEventListener("mouseenter", () => {
-    cursor.style.opacity = "1";
-    cursorGlow.style.opacity = "1";
-  });
-}
-
 // ===== INITIALISATION =====
 window.addEventListener("DOMContentLoaded", () => {
+  const yearEl = document.getElementById("currentYear");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
   // Empêche le navigateur de sauter directement à une ancre (#section) au
   // chargement : ScrollSmoother/ScrollTrigger doivent toujours calculer
   // leurs positions en partant du haut de la page (sinon les triggers déjà
@@ -706,6 +557,21 @@ window.addEventListener("DOMContentLoaded", () => {
     );
   }
   window.scrollTo(0, 0);
+
+  syncMenuOffset();
+  // Recalcule la hauteur totale (ScrollSmoother + pins) une fois images et
+  // polices chargées, sinon le bas de page (footer) peut être tronqué.
+  window.addEventListener("load", () => {
+    if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
+  });
+  let menuResizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(menuResizeTimer);
+    menuResizeTimer = setTimeout(() => {
+      syncMenuOffset();
+      if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
+    }, 200);
+  });
 
   // ===== VÉRIFICATION QUE GSAP ET LES PLUGINS SONT CHARGÉS =====
   if (typeof gsap === "undefined") {
@@ -745,33 +611,28 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   // ===== INITIALISER SCROLLSMOOTHER EN PREMIER =====
-  smoother = ScrollSmoother.create({
-    wrapper: "#smooth-wrapper",
-    content: "#smooth-content",
-    smooth: 2, // Durée du smooth (2 = ultra fluide)
-    effects: true, // Active data-speed et data-lag
-    smoothTouch: 0.1, // Smooth sur mobile (0.1 = léger, pour ne pas gêner)
-    normalizeScroll: true, // Normalise le scroll sur tous les navigateurs (essentiel!)
-    ignoreMobileResize: true, // Évite les bugs de resize sur mobile
-  });
+  // Animations réduites : scroll natif (ScrollSmoother + hero épinglé tremblaient)
+  smoother = prefersReducedMotion
+    ? null
+    : ScrollSmoother.create({
+        wrapper: "#smooth-wrapper",
+        content: "#smooth-content",
+        smooth: 1.1, // Inertie modérée : au-delà de ~1.5 les scrub "traînent" et saccadent
+        effects: true, // Active data-speed et data-lag
+        smoothTouch: 0.1, // Smooth sur mobile (0.1 = léger, pour ne pas gêner)
+        ignoreMobileResize: true, // Évite les bugs de resize sur mobile
+      });
 
   console.log("✅ ScrollSmoother initialisé:", smoother);
-
-  // Initialiser le curseur personnalisé
-  initCustomCursor();
-
-  // Animation de fade-in de la page
-  gsap.from("body", {
-    opacity: 0,
-    duration: 0.6,
-    ease: "power2.out",
-  });
 
   // Lancer l'animation du texte hero
   animateHeroText();
 
   // Lancer l'animation du globe tournant
   animateRotatingGlobe();
+
+  // Lancer le champ d'étoiles et la galaxie du hero
+  initStarfield();
 
   // Lancer l'animation du ver avec cercle 3D
   animateWormPath();
@@ -801,91 +662,319 @@ window.addEventListener("DOMContentLoaded", () => {
   animateSkills();
 });
 
+// ===== GLOBE 3D DU HERO =====
 function animateRotatingGlobe() {
   const globe = document.getElementById("rotatingGlobe");
   const globeContainer = document.getElementById("globeContainer");
   const heroTitle = document.querySelector(".hero-title");
+  const floatingStar = document.getElementById("floatingStar");
 
   if (!globe || !globeContainer || !heroTitle) return;
 
-  const initAnimation = () => {
-    // 1. Démarrage de la vidéo pour l'entrée cinématique
-    globe.currentTime = 0;
-    globe.play().catch(() => {});
+  const reduceMotion = prefersReducedMotion;
 
-    // 2. Apparition initiale du conteneur
-    gsap.set(globeContainer, { scale: 1, opacity: 0 });
+  const PLAYBACK_RATE = 0.3; // 1 = vitesse d'origine (6,7 s/tour) ; 0.3 = ~22 s/tour
+  globe.defaultPlaybackRate = PLAYBACK_RATE;
+  globe.playbackRate = PLAYBACK_RATE;
+  if (reduceMotion) globe.pause();
 
-    gsap.to(globeContainer, {
-      opacity: 1,
-      scale: 1,
-      duration: 1,
-      delay: 1.5,
-      ease: "power3.out",
-    });
+  // Apparition sur la vidéo elle-même : l'opacity du conteneur appartient à la
+  // timeline de scroll (sinon elle mémorise 0 et le globe ne revient pas au
+  // retour en haut de page).
+  gsap.to(globe, { opacity: 1, duration: 1, delay: 1.2, ease: "power3.out" });
 
-    // État initial du titre (entièrement visible au départ)
-    gsap.set(heroTitle, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
+  const mainTimeline = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: ".hero",
+      start: "top top",
+      end: "+=170%", // le hero reste épinglé pendant toute la séquence
+      pin: true,
+      scrub: true,
 
-    // 3. Timeline principale asservie au ScrollTrigger
-    const mainTimeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".hero",
-        start: "top top",
-        end: "bottom top",
-        scrub: 1,
-        onEnter: () => {
-          if (globe.currentTime < 2) {
-            globe.currentTime = 2;
-          }
-        },
-        onLeaveBack: () => {
-          globe.currentTime = 0;
-          globe.play().catch(() => {});
-        },
-      },
-    });
+      // La vidéo ne décode rien quand le hero n'est plus à l'écran
+      onLeave: () => globe.pause(),
+      onEnterBack: () => !reduceMotion && globe.play().catch(() => {}),
+    },
+  });
 
-    // A. Contrôle de la vidéo 3D au scroll
-    mainTimeline.to(
-      globe,
-      {
-        currentTime: globe.duration || 10,
-        ease: "none",
-      },
+  // Chronologie en "écrans de scroll" (1 unité = 100 % de hauteur d'écran,
+  // voir `end: "+=170%"`) : plongée, lueur + fond sombre, puis présentation.
+
+  // Plongée : zoom au centre du globe, de plus en plus rapide
+  mainTimeline.to(
+    globeContainer,
+    { scale: 6, ease: "power2.in", duration: 1.1 },
+    0,
+  );
+
+  // Le globe fond quand il devient trop grand/flou, pendant que les étoiles
+  // partent en traînées depuis le centre (voir initStarfield)
+  mainTimeline.to(globeContainer, { opacity: 0, duration: 0.3 }, 0.6);
+  mainTimeline.to(heroFx, { warp: 1, ease: "power1.in", duration: 0.4 }, 0.5);
+
+  // Lueur au point de zoom maximal
+  const portalFlash = document.querySelector(".portal-flash");
+  if (portalFlash) {
+    gsap.set(portalFlash, { scale: 0.5 });
+    mainTimeline
+      .to(portalFlash, { opacity: 0.7, duration: 0.2, ease: "power2.in" }, 0.75)
+      .to(portalFlash, { scale: 1.6, duration: 0.4, ease: "none" }, 0.75)
+      .to(portalFlash, { opacity: 0, duration: 0.2, ease: "power2.out" }, 0.95);
+  }
+
+  // Fond sombre qui s'ouvre au centre du globe, puis "Qui suis-je ? ..."
+  const portalIris = document.querySelector(".portal-iris");
+  const introLines = gsap.utils.toArray(".portal-intro p");
+  if (portalIris) {
+    mainTimeline.fromTo(
+      portalIris,
+      { scale: 0 },
+      { scale: 1, duration: 0.55, ease: "power2.out", immediateRender: false },
+      0.85,
+    );
+    // Les traînées sont masquées par le fond : on peut couper l'effet
+    mainTimeline.to(heroFx, { warp: 0, duration: 0.15, ease: "none" }, 1.25);
+    mainTimeline.fromTo(
+      introLines,
+      { y: 40, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: 0.25, ease: "power2.out", stagger: 0.1 },
+      1.15,
+    );
+  }
+
+  // Temps de lecture de la présentation avant de quitter le hero
+  mainTimeline.set({}, {}, 1.7);
+  // Le titre sort dans la première moitié du scroll
+  mainTimeline.to(heroTitle, { opacity: 0, y: -80, duration: 0.55 }, 0);
+  mainTimeline.to(".scroll-indicator", { autoAlpha: 0, duration: 0.2 }, 0);
+
+  if (floatingStar) {
+    // fromTo + immediateRender:false : l'étoile est animée par ailleurs
+    // (apparition + flottement), on ne touche à rien avant le 1er scroll
+    mainTimeline.fromTo(
+      floatingStar,
+      { opacity: 1, y: 0 },
+      { opacity: 0, y: -80, duration: 0.55, immediateRender: false },
       0,
     );
+  }
 
-    // B. Déplacement et grossissement du globe
-    mainTimeline.to(
-      globeContainer,
-      {
-        y: 400,
-        scale: 2.5,
-        ease: "power1.inOut",
-      },
-      0,
-    );
-
-    // C. EFFACEMENT DU TITRE (Clip-Path progressif + Fondu)
-    mainTimeline.to(
-      heroTitle,
-      {
-        clipPath: "inset(0% 100% 0% 0%)", // Révèle le masque de droite à gauche
-        opacity: 0, // Ajoute une disparition fluide
-        ease: "power1.inOut",
-      },
-      0,
-    );
-  };
-
-  if (globe.readyState >= 1) {
-    initAnimation();
-  } else {
-    globe.addEventListener("loadedmetadata", initAnimation, { once: true });
+  // Pré-chauffage GPU (voir .hero-portal.warming dans styles.css) : calques du
+  // portail + premières images de l'effet "warp" du canvas. GSAP/ScrollTrigger
+  // peut mémoriser cet état temporaire comme état de départ : on invalide la
+  // timeline à la fin pour qu'elle relise l'état réel.
+  const portal = document.querySelector(".hero-portal");
+  if (portal && !reduceMotion) {
+    portal.classList.add("warming");
+    heroFx.warp = 0.02;
+    setTimeout(() => {
+      portal.classList.remove("warming");
+      heroFx.warp = 0;
+      // Remet l'état de repos (GSAP a pu écrire les valeurs pré-chauffées en
+      // style en ligne), puis oublie les valeurs de départ mémorisées
+      gsap.set(".portal-flash", { opacity: 0, scale: 0.5 });
+      gsap.set(".portal-iris", { scale: 0 });
+      mainTimeline.invalidate();
+    }, 700);
   }
 }
 
+// ===== CHAMP D'ÉTOILES + GALAXIE (canvas léger, hero uniquement) =====
+function initStarfield() {
+  const canvas = document.getElementById("starfield");
+  const hero = document.querySelector(".hero");
+  if (!canvas || !hero) return;
+
+  const ctx = canvas.getContext("2d");
+  const reduceMotion = prefersReducedMotion;
+  const isMobile = window.innerWidth < 768;
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  // Étoiles en coordonnées normalisées (0..1) : le resize ne les régénère pas
+  const stars = Array.from({ length: isMobile ? 70 : 140 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: rand(0.4, 1.5),
+    alpha: rand(0.3, 0.9),
+    speed: rand(0.6, 2.2),
+    phase: rand(0, Math.PI * 2),
+    drift: rand(0.002, 0.008),
+    color: Math.random() < 0.25 ? "200, 170, 255" : "255, 255, 255",
+    // Pour l'effet "warp" : direction fixe et distance au centre (0..1)
+    angle: Math.random() * Math.PI * 2,
+    depth: Math.random(),
+  }));
+
+  // Galaxie spirale dessinée UNE seule fois dans un canvas hors écran,
+  // puis simplement tournée (drawImage) à chaque frame.
+  const buildGalaxy = (size) => {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = size;
+    const g = sprite.getContext("2d");
+    const c = size / 2;
+
+    const halo = g.createRadialGradient(c, c, 0, c, c, c);
+    halo.addColorStop(0, "rgba(255, 225, 255, 0.55)");
+    halo.addColorStop(0.15, "rgba(210, 120, 230, 0.3)");
+    halo.addColorStop(0.5, "rgba(120, 60, 190, 0.12)");
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.fillStyle = halo;
+    g.fillRect(0, 0, size, size);
+
+    g.globalCompositeOperation = "lighter";
+    const arms = 2;
+    const count = isMobile ? 500 : 1000;
+    const colors = ["255, 255, 255", "220, 170, 255", "255, 150, 220"];
+    for (let i = 0; i < count; i++) {
+      const t = Math.pow(Math.random(), 0.9);
+      const radius = t * c * 0.95;
+      const angle =
+        t * 5 + (i % arms) * Math.PI + rand(-0.4, 0.4) * (1.1 - t * 0.6);
+      const x = c + Math.cos(angle) * radius;
+      const y = c + Math.sin(angle) * radius;
+      g.fillStyle = `rgba(${colors[i % colors.length]}, ${rand(0.35, 0.9)})`;
+      const s = rand(0.8, 2);
+      g.fillRect(x, y, s, s);
+    }
+    return sprite;
+  };
+
+  let galaxy = null;
+  let w = 0;
+  let h = 0;
+  let dpr = 1;
+  let meteor = null;
+  let nextMeteor = 3;
+  let warpPhase = 0;
+  let lastDraw = 0;
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = hero.clientWidth;
+    h = hero.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    if (!galaxy) galaxy = buildGalaxy(isMobile ? 360 : 560);
+  };
+
+  const draw = (time) => {
+    const warp = heroFx.warp;
+    const dt = Math.min(time - lastDraw, 0.1);
+    lastDraw = time;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Galaxie : rotation lente, inclinée (scale Y) pour donner de la profondeur
+    const gSize = Math.min(w, h) * (isMobile ? 0.9 : 0.75);
+    ctx.save();
+    ctx.globalAlpha = 0.9 * (1 - warp);
+    ctx.translate(w * 0.8, h * 0.28);
+    ctx.scale(1, 0.5);
+    ctx.rotate(time * 0.02);
+    ctx.drawImage(galaxy, -gSize / 2, -gSize / 2, gSize, gSize);
+    ctx.restore();
+
+    // Étoiles scintillantes
+    for (const s of stars) {
+      const y = (s.y + time * s.drift * 0.1) % 1;
+      const a = s.alpha * (0.55 + 0.45 * Math.sin(time * s.speed + s.phase));
+      ctx.fillStyle = `rgba(${s.color}, ${a * (1 - warp)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Warp : les étoiles partent du centre vers les bords en s'étirant
+    if (warp > 0.01) {
+      warpPhase += warp * dt * 0.7;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+      const streak = 0.04 + warp * 0.14;
+      ctx.lineCap = "round";
+      for (const s of stars) {
+        const cos = Math.cos(s.angle);
+        const sin = Math.sin(s.angle);
+        // 2 passages par étoile (depth et depth + 0.5) pour densifier
+        for (let k = 0; k < 2; k++) {
+          const u = (s.depth + k * 0.5 + warpPhase) % 1;
+          const head = u * u * maxR; // accélère en s'approchant des bords
+          const tailU = Math.max(u - streak, 0);
+          const tail = tailU * tailU * maxR;
+          ctx.strokeStyle = `rgba(${s.color}, ${Math.min(warp * 1.5, 1) * u})`;
+          ctx.lineWidth = s.r * (0.6 + u * 1.4);
+          ctx.beginPath();
+          ctx.moveTo(cx + cos * tail, cy + sin * tail);
+          ctx.lineTo(cx + cos * head, cy + sin * head);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Étoile filante occasionnelle
+    if (!meteor && time > nextMeteor) {
+      meteor = { x: rand(0.1, 0.7) * w, y: rand(0, 0.35) * h, life: 0 };
+    }
+    if (meteor) {
+      meteor.life += 0.025;
+      const mx = meteor.x + meteor.life * 260;
+      const my = meteor.y + meteor.life * 130;
+      const fade = Math.sin(Math.min(meteor.life, 1) * Math.PI);
+      const trail = ctx.createLinearGradient(mx, my, mx - 90, my - 45);
+      trail.addColorStop(0, `rgba(255, 255, 255, ${fade})`);
+      trail.addColorStop(1, "rgba(173, 69, 198, 0)");
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(mx - 90, my - 45);
+      ctx.stroke();
+      if (meteor.life >= 1) {
+        meteor = null;
+        nextMeteor = time + rand(6, 12);
+      }
+    }
+  };
+
+  resize();
+
+  if (reduceMotion) {
+    draw(0);
+    window.addEventListener("resize", () => {
+      resize();
+      draw(0);
+    });
+    return;
+  }
+
+  // Le canvas ne tourne que lorsque le hero est visible (et onglet actif)
+  let visible = true;
+  let last = 0;
+  // IntersectionObserver plutôt que ScrollTrigger : le hero est épinglé, ses
+  // bornes de scroll ne correspondent pas à sa durée réelle à l'écran.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    }).observe(hero);
+  }
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 150);
+  });
+
+  // ~30 fps suffisent pour du scintillement et une rotation lente
+  gsap.ticker.add((time) => {
+    // 30 fps au repos, pleine cadence pendant l'effet warp
+    const minDelta = heroFx.warp > 0.01 ? 0 : 1 / 30;
+    if (!visible || document.hidden || time - last < minDelta) return;
+    last = time;
+    draw(time);
+  });
+}
 // ===== ANIMATION DE L'ÉTOILE FLOTTANTE =====
 function animateFloatingStar() {
   const star = document.getElementById("floatingStar");
@@ -929,19 +1018,22 @@ function animateFloatingStar() {
     // Position initiale après un court délai
     setTimeout(() => {
       updateStarPosition();
+      gsap.set(star, { visibility: "visible", opacity: 1 });
 
       // Timeline d'animation de l'étoile
       const starTimeline = gsap.timeline();
 
-      // Apparition de l'étoile
+      // Apparition de l'étoile (déjà à opacity 1 via la timeline du hero :
+      // on joue donc l'effet sur le scale)
+      starTimeline.fromTo(
+        star,
+        { scale: 0.3 },
+        { scale: 1, duration: 0.5, ease: "back.out(1.7)" },
+      );
+
+      // Rotation continue et flottement : seulement si les animations sont permises
+      if (prefersReducedMotion) return;
       starTimeline
-        .to(star, {
-          opacity: 1,
-          scale: 1,
-          duration: 0.5,
-          ease: "back.out(1.7)",
-        })
-        // Rotation continue
         .to(
           star,
           {
@@ -956,7 +1048,7 @@ function animateFloatingStar() {
         .to(
           star,
           {
-            y: -10,
+            yPercent: -8,
             duration: 1.5,
             repeat: -1,
             yoyo: true,
@@ -1162,54 +1254,34 @@ function enableStickyMenu() {
 }
 
 // ===== ACTIVER LE LIEN DU MENU SELON LA SECTION =====
+// ScrollTrigger évite de lire getBoundingClientRect() de toutes les sections
+// à chaque événement de scroll (lecture de layout = source de saccades).
 function updateActiveMenuLink() {
   const sections = document.querySelectorAll("section[id]");
   const navLinks = document.querySelectorAll(".nav-desktop a, .nav-mobile a");
 
-  window.addEventListener("scroll", () => {
-    // Si on est tout en haut de la page, activer Accueil
-    if (window.scrollY < 100) {
-      navLinks.forEach((link) => {
-        if (link.getAttribute("href") === "/") {
-          link.classList.add("active");
-        } else {
-          link.classList.remove("active");
-        }
-      });
-      return;
-    }
-
-    // Trouver la section actuellement visible (celle la plus proche du centre de l'écran)
-    let currentSection = "";
-    let minDistance = Infinity;
-
-    sections.forEach((section) => {
-      const rect = section.getBoundingClientRect();
-      const sectionCenter = rect.top + rect.height / 2;
-      const viewportCenter = window.innerHeight / 2;
-      const distance = Math.abs(sectionCenter - viewportCenter);
-
-      // Si la section est visible dans le viewport et plus proche du centre
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        if (distance < minDistance) {
-          minDistance = distance;
-          currentSection = section.getAttribute("id");
-        }
-      }
-    });
-
-    // Mettre à jour la classe active sur les liens
+  const setActive = (hash) => {
     navLinks.forEach((link) => {
-      link.classList.remove("active");
-      const href = link.getAttribute("href");
+      link.classList.toggle("active", link.getAttribute("href") === hash);
+    });
+  };
 
-      if (currentSection && href === `#${currentSection}`) {
-        link.classList.add("active");
-      }
+  // Accueil actif tout en haut de la page
+  ScrollTrigger.create({
+    start: 0,
+    end: 100,
+    onToggle: (self) => self.isActive && setActive("/"),
+  });
+
+  sections.forEach((section) => {
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top center",
+      end: "bottom center",
+      onToggle: (self) => self.isActive && setActive(`#${section.id}`),
     });
   });
 }
-
 // anim compétences - l'étoile tourne en continu à côté (vitesse liée au
 // scroll grâce au scrub), pendant que les cartes s'enchaînent en douceur
 // avec un effet de profondeur (scale + flou), sans rotation ni orbite.
@@ -1220,6 +1292,22 @@ function animateSkills() {
   const title = document.querySelector(".title-competences");
 
   if (!section || cards.length === 0) return;
+
+  const headOf = (card) => card.querySelector(".skill-card-header h3");
+  const bodyOf = (card) => card.querySelector(".skill-card-content");
+  const itemsOf = (card) => card.querySelectorAll(".skill-item-modern");
+
+  // Réduction des animations : pas d'épinglage ni de défilement piloté par
+  // le scroll. Toutes les compétences sont affichées d'un coup, lisibles
+  // en scrollant normalement (voir aussi le bloc prefers-reduced-motion du CSS).
+  if (prefersReducedMotion) {
+    cards.forEach((card) => {
+      gsap.set(headOf(card), { opacity: 1 });
+      gsap.set(bodyOf(card), { height: "auto", overflow: "visible" });
+      gsap.set(itemsOf(card), { opacity: 1, y: 0 });
+    });
+    return;
+  }
 
   // Le titre arrive en fondu/glissé en continuité avec les reveals de la
   // section Projets juste au-dessus (même style : opacity/y, power3.out).
@@ -1238,96 +1326,22 @@ function animateSkills() {
     });
   }
 
-  const scrollDistance = () => "+=" + (cards.length - 1) * 70 + "%";
+  const scrollDistance = () => "+=" + (cards.length - 1) * 45 + "%";
 
-  // Empile les cartes au même endroit : seule la première est visible
-  gsap.set(cards, {
-    xPercent: -50,
-    yPercent: -50,
-    opacity: 0,
-    scale: 0.88,
-    y: 40,
-    filter: "blur(8px)",
-    zIndex: 1,
-  });
-  gsap.set(cards[0], {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: "blur(0px)",
-    zIndex: 2,
-  });
-  cards[0].classList.add("is-active");
+  // Index typographique : tous les titres restent visibles, le titre actif
+  // s'allume et déploie ses compétences, les autres s'estompent.
+  const DIM = { opacity: 0.28 };
 
-  // Petit "flash" ressort sur le chiffre (01, 02...) puis sur le titre de
-  // la carte à son apparition : ils grossissent et s'illuminent d'un
-  // magenta saturé avant de retomber à leur teinte normale.
-  const FLASH_COLOR = "white";
-  // const FLASH_COLOR = "#ff2fd6";
-
-  const numberPop = (card) => {
-    const number = card.querySelector(".skill-number");
-    if (!number) return null;
-    return gsap
-      .timeline()
-      .fromTo(
-        number,
-        { scale: 0.5, opacity: 0, color: FLASH_COLOR },
-        { scale: 1.2, opacity: 1, duration: 0.25, ease: "back.out(3)" },
-      )
-      .to(number, {
-        scale: 1,
-        color: "rgba(173, 69, 198, 0.1)",
-        duration: 0.25,
-        ease: "power2.out",
-      });
-  };
-
-  const titlePop = (card) => {
-    const title = card.querySelector(".skill-card-header h3");
-    if (!title) return null;
-    return gsap
-      .timeline()
-      .fromTo(
-        title,
-        { scale: 0.6, color: FLASH_COLOR },
-        { scale: 1.15, duration: 0.25, ease: "back.out(3)" },
-      )
-      .to(title, {
-        scale: 1,
-        color: "#ad45c6",
-        duration: 0.25,
-        ease: "power2.out",
-      });
-  };
-
-  // Le chiffre puis le titre de la 1ère carte se révèlent seulement une
-  // fois la section réellement épinglée (pas avant, en approchant juste)
-  const firstNumber = cards[0].querySelector(".skill-number");
-  if (firstNumber) {
-    gsap.set(firstNumber, { scale: 0.5, opacity: 0 });
-    const introTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: "#competences",
-        start: "top top",
-        toggleActions: "play none none reverse",
-      },
+  gsap.set(cards, { xPercent: 0, yPercent: 0 });
+  cards.forEach((card, i) => {
+    const active = i === 0;
+    gsap.set(headOf(card), { opacity: active ? 1 : DIM.opacity });
+    gsap.set(bodyOf(card), {
+      height: active ? bodyOf(card).scrollHeight : 0,
+      overflow: "hidden",
     });
-    introTl
-      .fromTo(
-        firstNumber,
-        { color: FLASH_COLOR },
-        {
-          scale: 1.2,
-          opacity: 1,
-          duration: 0.4,
-          ease: "back.out(3)",
-        },
-      )
-      .to(firstNumber, { scale: 1, duration: 0.3, ease: "power2.out" });
-    const firstTitlePop = titlePop(cards[0]);
-    if (firstTitlePop) introTl.add(firstTitlePop);
-  }
+    gsap.set(itemsOf(card), { opacity: active ? 1 : 0, y: active ? 0 : 16 });
+  });
 
   const tl = gsap.timeline({
     scrollTrigger: {
@@ -1335,69 +1349,70 @@ function animateSkills() {
       start: "top top",
       end: scrollDistance,
       pin: true,
-      scrub: 0.6,
+      scrub: 0.3,
       anticipatePin: 1,
-      // Verrouille le scroll sur la carte la plus proche au relâchement
+      invalidateOnRefresh: true,
       snap: {
         snapTo: 1 / (cards.length - 1),
-        duration: 0.35,
-        ease: "power1.inOut",
-      },
-      onUpdate: (self) => {
-        const activeIndex = Math.round(self.progress * (cards.length - 1));
-        cards.forEach((card, i) =>
-          card.classList.toggle("is-active", i === activeIndex),
-        );
+        directional: true,
+        delay: 0,
+        duration: { min: 0.15, max: 0.35 },
+        ease: "power2.out",
       },
     },
   });
 
+  // Transition resserrée : elle occupe ~70 % de chaque pas (de i+0.1 à i+0.8)
   cards.forEach((card, i) => {
     if (i === cards.length - 1) return;
     const next = cards[i + 1];
+    const t = i + 0.1;
     tl.to(
-      card,
-      {
-        opacity: 0,
-        scale: 0.9,
-        y: -40,
-        filter: "blur(8px)",
-        zIndex: 1,
-        duration: 1,
-      },
-      i,
-    ).to(
-      next,
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        filter: "blur(0px)",
-        zIndex: 2,
-        duration: 1,
-      },
-      i,
-    );
-
-    const reveal = gsap.timeline();
-    const pop = numberPop(next);
-    if (pop) reveal.add(pop);
-    const titleReveal = titlePop(next);
-    if (titleReveal) reveal.add(titleReveal);
-    tl.add(reveal, i);
+      itemsOf(card),
+      { opacity: 0, y: -10, duration: 0.15, stagger: 0.01 },
+      t,
+    )
+      .to(
+        bodyOf(card),
+        {
+          height: 0,
+          duration: 0.3,
+          ease: "power2.inOut",
+          immediateRender: false,
+        },
+        t + 0.05,
+      )
+      .to(headOf(card), { opacity: DIM.opacity, duration: 0.25 }, t + 0.05)
+      .to(headOf(next), { opacity: 1, duration: 0.25 }, t + 0.1)
+      .to(
+        bodyOf(next),
+        {
+          height: () => bodyOf(next).scrollHeight,
+          duration: 0.3,
+          ease: "power2.inOut",
+          immediateRender: false,
+        },
+        t + 0.1,
+      )
+      .to(
+        itemsOf(next),
+        { opacity: 1, y: 0, duration: 0.2, stagger: 0.04, ease: "power2.out" },
+        t + 0.3,
+      );
   });
+  tl.set({}, {}, cards.length - 1);
 
   // L'étoile tourne en continu ; comme sa rotation est scrubée, sa vitesse
   // suit naturellement celle du scroll (on scrolle vite -> elle tourne vite).
   if (hub) {
     gsap.to(hub, {
-      rotation: 360 * cards.length,
+      rotation: 360 * 2,
       ease: "none",
       scrollTrigger: {
         trigger: "#competences",
         start: "top top",
         end: scrollDistance,
-        scrub: 0.6,
+        scrub: 0.3,
       },
     });
   }
@@ -1405,6 +1420,7 @@ function animateSkills() {
 
 // ===== EFFET PARALLAX 3D SUR LES PROJETS =====
 function initProjectParallax3D() {
+  if (prefersReducedMotion) return;
   const projectItems = document.querySelectorAll(".project-item");
 
   projectItems.forEach((item) => {

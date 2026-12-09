@@ -1,0 +1,40 @@
+# Carole Werner – Ozya | Développeuse web à Clermont-Ferrand / Riom
+
+> Portfolio de Carole Werner (Ozya), développeuse web et graphiste basée dans le Puy-de-Dôme (Clermont-Ferrand, Riom). Création de sites internet modernes et performants : site vitrine, e-commerce, développement sur mesure, SEO, animations web et interfaces interactives.
+
+Le site est une page unique en français, avec les sections : À propos, Projets, Compétences et Contact.
+
+## Pages principales
+
+- [Accueil](https://www.web-developer.ozya.fr/): présentation générale
+- [À propos](https://www.web-developer.ozya.fr/#about): profil, années d'expérience, nombre de dépôts GitHub
+- [Projets](https://www.web-developer.ozya.fr/#projects): réalisations détaillées avec stack technique
+- [Compétences](https://www.web-developer.ozya.fr/#competences): frontend, animations, backend, outils, WordPress
+- [Contact](https://www.web-developer.ozya.fr/#contact): formulaire de contact et réseaux
+
+## Projets
+
+- [Que Za Quo](https://nextjs-api-food.vercel.app): application connectée à l'API Open Food Facts (Next.js, TypeScript, Node.js) – [code](https://github.com/Caro639/nextjs-api-food)
+- [Blog HelloRecettes](https://github.com/Caro639/HelloRecettes): blog communautaire de partage de recettes + API (Symfony, API Platform, Bootstrap)
+- [E-Commerce PauseCafé](https://github.com/Caro639/pausecafe): boutique en ligne de café (Symfony, Stripe, Bootstrap)
+- [Blog Révélations](https://github.com/Caro639/Blog-R-v-lations): blog d'astuces professionnelles avec commentaires et likes (Symfony, Ajax, Bootstrap)
+- [Quicka11y](https://github.com/Caro639/quicka11y): extension Chrome d'audit d'accessibilité WCAG (Manifest V3, JavaScript, Jest)
+- [BlindTest Zik Ai](https://github.com/Caro639/music_quizz_ai): blind test musical multijoueur avec sessions simultanées, API Mistral AI et Deezer (React, Symfony, Mercure)
+
+## Compétences
+
+- Frontend : HTML/CSS, JavaScript, React
+- Animations : GSAP, Three.js, animations SVG
+- Backend : Symfony, Node.js, API REST
+- Outils : GitHub, VS Code, Webpack
+- WordPress : Elementor, plugins PHP personnalisés
+
+## Profils
+
+- [GitHub](https://github.com/Caro639)
+- [LinkedIn](https://www.linkedin.com/in/carole-werner-096a9b212)
+
+## Optional
+
+- Zone géographique : Puy-de-Dôme, France
+- Disponible pour des projets web et design

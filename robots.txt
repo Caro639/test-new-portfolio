@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /PHPMailer/
+Disallow: /config.php
+Disallow: /contact.php
+Disallow: /contact-phpmailer.php
+Disallow: /404.html
+
+Sitemap: https://www.web-developer.ozya.fr/sitemap.xml

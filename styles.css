@@ -1,4 +1,4 @@
-﻿* {
+* {
   box-sizing: border-box;
 }
 
@@ -28,8 +28,6 @@ body {
   font-family: "Audiowide", sans-serif;
   position: relative;
   color: #ffffff;
-  /* Masquer le curseur par défaut */
-  cursor: none;
 }
 
 /* ===== STYLES SCROLLSMOOTHER ===== */
@@ -39,86 +37,44 @@ body {
 
 #smooth-content {
   overflow: visible;
+  /* Empêche la marge haute du hero de "s'échapper" du conteneur : sinon le
+     contenu est décalé sans que sa hauteur le comptabilise (bas coupé). */
+  display: flow-root;
   width: 100%;
   /* Permet d'ajouter de la hauteur pour le smooth scroll */
   will-change: transform;
 }
 
-/* Curseur personnalisé avec effet néon */
-.custom-cursor {
-  position: fixed;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #ad45c6;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  transition:
-    transform 0.2s ease,
-    opacity 0.15s ease;
-  box-shadow:
-    0 0 15px rgba(173, 69, 198, 0.6),
-    0 0 30px rgba(173, 69, 198, 0.4),
-    inset 0 0 10px rgba(173, 69, 198, 0.3);
-  transform: translate(-50%, -50%);
-  /* Optimisation GPU */
-  will-change: transform;
-}
-
-/* Halo lumineux qui suit la souris */
-.cursor-glow {
-  position: fixed;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(
-    circle,
-    rgba(173, 69, 198, 0.15) 0%,
-    transparent 70%
-  );
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9998;
-  transform: translate(-50%, -50%);
-  mix-blend-mode: screen;
-  will-change: transform;
-  /* Pas de transition pour suivi instantané */
-}
-
-/* Animation du curseur au hover sur éléments interactifs */
-.custom-cursor.hover {
-  transform: translate(-50%, -50%) scale(1.5);
-  background: rgba(173, 69, 198, 0.2);
-  box-shadow:
-    0 0 25px rgba(173, 69, 198, 0.8),
-    0 0 50px rgba(173, 69, 198, 0.6),
-    inset 0 0 15px rgba(173, 69, 198, 0.5);
-}
-
 /* menu */
+/* Fixe et hors du flux (et hors de #smooth-wrapper, voir index.html) : ne décale
+   pas la page et reste visible pendant le scroll. */
 .menu {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
   z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 50px;
-  background: rgba(23, 17, 39, 0.8);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: position 0s;
-}
-
-.menu.sticky {
-  position: fixed;
-  top: 0;
-  max-width: inherit;
+  padding: 10px 50px;
+  /* Voile sombre + flou : garde le menu lisible sur le ver rose et les sections claires */
+  background: linear-gradient(
+    to bottom,
+    rgba(9, 10, 15, 0.85) 0%,
+    rgba(9, 10, 15, 0.6) 70%,
+    rgba(9, 10, 15, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
 }
 
 .logo {
   width: 200px;
   height: auto;
-  filter: drop-shadow(0 0 10px #ad45c6);
+  /* filter: drop-shadow(0 0 10px #ad45c6); */
   position: relative;
   z-index: 102;
 }
@@ -477,6 +433,8 @@ body {
 /* ===== HERO SECTION ===== */
 .hero {
   position: relative;
+  /* Sous le menu fixe (hauteur mesurée en JS, voir syncMenuOffset) */
+  margin-top: var(--menu-h, 101px);
   width: 100%;
   height: 100vh;
   /* height: 300vh; */
@@ -487,7 +445,7 @@ body {
 }
 
 /* Écran fixe pendant tout le scroll des 300vh */
-/* .hero-sticky {
+.hero-sticky {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -496,7 +454,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-} */
+}
 
 .hero-title {
   font-family: "Audiowide", sans-serif;
@@ -535,14 +493,132 @@ body {
   vertical-align: baseline;
 }
 
+/* ===== CHAMP D'ÉTOILES + GALAXIE (canvas) ===== */
+.starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0; /* derrière le globe (z-index: 1) et le titre */
+}
+/* ===== PORTAIL (fin de la plongée dans le globe) ===== */
+.hero-portal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8; /* au-dessus du globe, sous le titre (déjà effacé à ce moment) */
+}
+
+.portal-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(226, 160, 255, 0.8) 14%,
+    rgba(140, 60, 210, 0.45) 40%,
+    rgba(27, 20, 60, 0) 72%
+  );
+  will-change: transform, opacity;
+}
+
+/* Pré-chauffage : au chargement, les calques du portail sont rendus à pleine
+   taille et à 1 % d'opacité (invisibles) pour que le GPU crée leurs textures avant le
+   premier scroll, sinon la lueur et le fond sombre accrochent la 1re fois. */
+.hero-portal.warming > * {
+  opacity: 0.01 !important;
+  transform: none !important; /* pleine taille : force la rastérisation */
+}
+
+.hero-portal.warming .portal-intro p {
+  opacity: 0.01 !important;
+  visibility: visible !important;
+}
+
+/* Fond sombre : disque qui grossit depuis le centre (transform = animation GPU)
+   et révèle la présentation. Bord simplement adouci, sans liseré lumineux.
+   125vmax de diamètre (partie pleine : 94 %) couvre tout écran, même en
+   diagonale, avec le calque le plus petit possible (coût de rastérisation). */
+.portal-iris {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 125vmax;
+  height: 125vmax;
+  margin: -62.5vmax 0 0 -62.5vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #2d1b69 0%,
+    #1a1140 28%,
+    #10122a 55%,
+    #0b0e18 90%,
+    #0b0e18 94%,
+    rgba(11, 14, 24, 0) 100%
+  );
+  transform: scale(0);
+  will-change: transform;
+}
+.portal-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: 0 5%;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.portal-intro p {
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.intro-kicker {
+  font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+  letter-spacing: 0.5em;
+  color: #ad45c6;
+}
+
+.intro-question {
+  font-size: clamp(1.1rem, 2.6vw, 1.9rem);
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.intro-title {
+  font-size: clamp(2rem, 7vw, 6rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #ffffff 0%, #f0b8ff 45%, #ad45c6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.intro-sub {
+  font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 /* ===== ÉTOILE FLOTTANTE ===== */
 .floating-star {
   position: absolute;
   width: 120px;
   height: 120px;
   opacity: 0;
+  /* Masquée jusqu'à ce que le JS l'ait placée sur le "o" (animateFloatingStar) */
+  visibility: hidden;
   pointer-events: none;
-  filter: drop-shadow(0 0 15px #ad45c6);
+  /* filter: drop-shadow(0 0 15px #ad45c6); */
   will-change: transform, opacity;
   z-index: 10;
 }
@@ -550,31 +626,30 @@ body {
 /* ===== GLOBE TOURNANT ===== */
 .globe-container {
   position: absolute;
-  /* width: 300px; */
-  width: 800px;
-  height: auto;
-  /* height: 300px; */
+  /* Boîte carrée = le disque du globe. La vidéo d'origine (1080x1080, globe
+     de 620px au centre, bords transparents) est agrandie et centrée dedans :
+     overflow hidden rogne les marges transparentes sans toucher au fichier. */
+  width: min(460px, 60vw);
+  aspect-ratio: 1;
+  overflow: hidden;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 1;
-  /* z-index: 1; */
-  opacity: 0;
   will-change: transform, opacity;
-  transform-style: preserve-3d;
   pointer-events: none;
 }
 
 .rotating-globe {
-  /* test */
-  /* display: block; */
-  width: 100%;
-  height: 100%;
-  /* height: auto; */
-  object-fit: contain;
-  /* filter: drop-shadow(0 0 30px rgba(173, 69, 198, 0.5)); */
+  position: absolute;
+  display: block;
+  width: 174.2%; /* 1080 / 620 */
+  height: 174.2%;
+  left: -37.1%;
+  top: -37.1%;
+  /* Apparition pilotée en JS (le conteneur est réservé au scroll) */
+  opacity: 0;
 }
-
 /* ===== SCROLL INDICATOR ===== */
 .scroll-indicator {
   position: absolute;
@@ -680,7 +755,9 @@ section {
   border: 2px solid rgba(173, 69, 198, 0.4);
   opacity: 0;
   will-change: transform, opacity;
-  transition: all 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .float-circle:hover {
@@ -834,28 +911,42 @@ h2 {
 
 #wormPath,
 #wormPathContact {
-  filter: drop-shadow(0 2px 4px rgba(173, 69, 198, 0.3));
+  filter: drop-shadow(0 0 6px rgba(201, 83, 253, 0.45));
 }
 
-/* Dégradé 3D des vers */
+/* Dégradé 3D des vers : couleurs du logo (A) */
 .worm-stop-1 {
-  stop-color: #6a1b9a;
+  stop-color: #b02af5;
   stop-opacity: 1;
 }
 
 .worm-stop-2 {
-  stop-color: #8a2ba8;
+  stop-color: #c953fd;
   stop-opacity: 1;
 }
 
 .worm-stop-3 {
-  stop-color: #ad45c6;
+  stop-color: #d262fd;
   stop-opacity: 1;
 }
 
-.worm-stop-4 {
-  stop-color: #d98fe0;
-  stop-opacity: 1;
+/* Calques de volume des vers */
+.worm-shadow {
+  stroke: #5b0f8c;
+  opacity: 0.45;
+  filter: blur(1.5px);
+}
+
+.worm-rim {
+  stroke: #7a14b8;
+  opacity: 0.4;
+  filter: blur(2px);
+}
+
+.worm-highlight {
+  stroke: #f3c6ff;
+  opacity: 0.5;
+  filter: blur(1.5px);
 }
 
 .circle-3d {
@@ -865,17 +956,40 @@ h2 {
   border-radius: 50% !important;
   z-index: 9999 !important;
   background: radial-gradient(
-    circle at 30% 30%,
-    #ad45c6,
-    #ff69d4,
-    #ad45c6
+    circle at 32% 28%,
+    #f3c6ff 0%,
+    #d262fd 22%,
+    #c953fd 48%,
+    #b02af5 75%,
+    #6a12a3 100%
   ) !important;
   box-shadow:
-    0 0 50px rgba(173, 69, 198, 1),
-    0 0 30px rgba(173, 69, 198, 1);
+    inset -8px -10px 16px rgba(50, 0, 90, 0.55),
+    inset 5px 5px 10px rgba(255, 255, 255, 0.25),
+    0 0 30px rgba(201, 83, 253, 0.9),
+    0 0 55px rgba(176, 42, 245, 0.6);
   /* Caché par défaut : sans !important pour laisser gsap.set() piloter l'affichage */
   opacity: 0;
   display: none;
+  pointer-events: none;
+}
+
+/* Reflet brillant de la sphère */
+.circle-3d::after,
+.circle-3d-contact::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 34%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: rotate(-30deg);
   pointer-events: none;
 }
 
@@ -1112,6 +1226,20 @@ h2 {
   filter: none;
 }
 
+.project-item:nth-child(6) .project-reveal-image.bg-loaded::before {
+  background-image: url("./images/zik-ai.webp");
+}
+
+.project-item:nth-child(6) .project-reveal-image::before {
+  filter: none;
+}
+
+.project-item:nth-child(6)
+  .project-image-wrapper:hover
+  .project-reveal-image::before {
+  filter: none;
+}
+
 .project-content {
   padding: 40px;
   transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
@@ -1312,7 +1440,7 @@ h2 {
 }
 
 .skill-card-header h3 {
-  font-size: 3.5rem;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
   /* font-size: 2.5rem; */
   color: #ad45c6;
   margin: 0;
@@ -1468,15 +1596,18 @@ h2 {
   border-radius: 50% !important;
   z-index: 99999 !important;
   background: radial-gradient(
-    circle at 30% 30%,
-    #ad45c6,
-    #ff69d4,
-    #ad45c6
+    circle at 32% 28%,
+    #f3c6ff 0%,
+    #d262fd 22%,
+    #c953fd 48%,
+    #b02af5 75%,
+    #6a12a3 100%
   ) !important;
   box-shadow:
-    0 0 20px rgba(173, 69, 198, 0.6),
-    0 0 15px rgba(173, 69, 198, 0.5),
-    0 0 10px rgba(255, 105, 212, 0.4) !important;
+    inset -7px -9px 14px rgba(50, 0, 90, 0.55),
+    inset 4px 4px 9px rgba(255, 255, 255, 0.25),
+    0 0 22px rgba(201, 83, 253, 0.8),
+    0 0 40px rgba(176, 42, 245, 0.5) !important;
   /* Caché par défaut : sans !important pour laisser gsap.set() piloter l'affichage */
   opacity: 0;
   pointer-events: none !important;
@@ -1793,6 +1924,13 @@ h2 {
   font-family: "Oxanium", sans-serif;
 }
 
+.footer-logo {
+  height: 0.7em;
+  width: auto;
+  vertical-align: baseline;
+  margin: 0 0.25em;
+}
+
 /* test CSS compétences */
 /* Container de la section compétences */
 #competences.skills-section {
@@ -1814,13 +1952,16 @@ h2 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(2.5rem, 6vh, 4.5rem);
+  box-sizing: border-box;
+  /* Réserve la place du menu fixe en haut de l'écran */
+  padding: clamp(5.5rem, 12vh, 7.5rem) 0 2rem;
+  gap: clamp(1rem, 3vh, 2.5rem);
 }
 
 /* Titre blanc, dans le flux normal : le gap du conteneur garantit un espace
    constant avec les cartes, quelle que soit la hauteur de l'écran. */
 .title-competences {
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(1.8rem, min(5vw, 6vh), 4rem);
   text-align: center;
   color: #ffffff;
   text-transform: uppercase;
@@ -1831,8 +1972,8 @@ h2 {
 
 .skills-container {
   position: relative;
-  width: 90%;
-  max-width: 1200px;
+  width: 94%;
+  max-width: 1500px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1845,16 +1986,20 @@ h2 {
    au-dessus du conteneur et ne mange pas l'espace réservé sous le titre. */
 .windmill-wheel {
   position: relative;
-  width: min(100%, 1000px);
-  height: min(64vh, 540px);
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 40%;
 }
 
-/* Le moyeu : l'étoile tourne sur elle-même, indépendamment des cartes */
+/* Le moyeu : l'étoile tourne sur elle-même, indépendamment de l'index */
 .wheel-hub {
   position: absolute;
   top: 50%;
-  left: 14%;
-  width: 220px;
+  left: 17%;
+  width: clamp(220px, 24vw, 380px);
   transform: translate(-50%, -50%);
   z-index: 2;
   pointer-events: none;
@@ -1865,53 +2010,111 @@ h2 {
   width: 100%;
 }
 
-/* Cartes : empilées à droite de l'étoile, l'enchaînement (opacité, scale,
-   flou) est piloté en JS via GSAP, sans déplacement orbital. */
+/* Index typographique : pas de carte, juste titres et compétences.
+   Opacité, hauteur et apparition sont pilotées en JS via GSAP. */
 .card-competence {
-  position: absolute;
-  top: 50%;
-  left: 64%;
-  width: min(540px, 38vw);
-  /* width: min(440px, 38vw); */
-  padding: 1.75rem 2rem;
+  --num-size: clamp(1.6rem, min(4vw, 6vh), 3.2rem);
+  --num-gap: 20px;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.card-competence .skill-card-header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: rgba(58, 43, 88, 0.4);
-  border: 2px solid rgba(173, 69, 198, 0.25);
-  border-radius: 24px;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  will-change: transform, opacity, filter;
+  align-items: baseline;
+  gap: var(--num-gap);
+  margin: 0;
+  padding: 0.3rem 0;
 }
 
-.card-competence.is-active {
-  border-color: #ad45c6;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.3),
-    0 0 30px rgba(173, 69, 198, 0.6),
-    0 0 60px rgba(173, 69, 198, 0.4);
+.card-competence .skill-number {
+  position: static;
+  /* Colonne de largeur fixe : tous les titres démarrent au même endroit */
+  flex: 0 0 auto;
+  min-width: 2.2em;
+  font-size: var(--num-size);
+  font-weight: 400;
+  color: #ad45c6;
+  opacity: 1;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* En dessous de 900px, pas assez de largeur pour un côte-à-côte étoile /
-   cartes : l'étoile passe en haut et les cartes s'empilent en dessous. */
+.card-competence .skill-card-header h3 {
+  font-size: clamp(1.8rem, min(5vw, 6.8vh), 4.6rem);
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.card-competence .skill-card-content {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.3rem clamp(1rem, 2.2vw, 2.4rem);
+  /* Aligné sous le titre : largeur de la colonne du numéro + son écart */
+  padding: 0.4rem 0 0.6rem calc(var(--num-size) * 2.2 + var(--num-gap));
+}
+
+.card-competence .skill-item-modern {
+  background: none;
+  padding: 8px 0;
+  gap: clamp(10px, 1.2vw, 18px);
+  min-width: 0;
+}
+
+.card-competence .skill-item-modern:hover {
+  transform: none;
+  background: none;
+}
+
+.card-competence .skill-item-modern svg {
+  width: clamp(32px, min(3.4vw, 6vh), 56px);
+  height: clamp(32px, min(3.4vw, 6vh), 56px);
+  flex-shrink: 0;
+}
+
+.card-competence .skill-name {
+  font-size: clamp(1.05rem, min(2vw, 2.8vh), 1.9rem);
+  font-weight: 600;
+  margin: 0;
+}
+
+.card-competence .skill-level {
+  display: none;
+}
+
+/* En dessous de 900px : l'étoile passe en haut, l'index en dessous. */
 @media (max-width: 900px) {
   .windmill-wheel {
     width: 100%;
-    height: 460px;
+    padding-left: 0;
+    padding-top: 150px;
+    justify-content: flex-start;
+    min-height: 0;
   }
 
   .wheel-hub {
     left: 50%;
-    top: 15%;
-    width: 130px;
+    top: 70px;
+    width: 110px;
   }
 
   .card-competence {
-    left: 50%;
-    top: 62%;
     width: min(90vw, 420px);
+    margin: 0 auto;
+  }
+
+  .card-competence .skill-card-header {
+    justify-content: flex-start;
+  }
+
+  .card-competence .skill-card-content {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -2096,13 +2299,7 @@ h2 {
   }
 
   .globe-container {
-    width: 180px;
-    height: 180px;
-  }
-
-  .rotating-globe {
-    width: 100%;
-    height: 100%;
+    width: 220px;
   }
 
   /* Section À propos */
@@ -2483,5 +2680,36 @@ h2 {
   .footer p {
     font-size: 0.8rem;
     line-height: 1.5;
+  }
+}
+
+/* ===== ACCESSIBILITÉ : RÉDUCTION DES ANIMATIONS ===== */
+/* Respecte le réglage système "réduire les animations" : plus de boucles
+   infinies ni de transitions. Durée quasi nulle (et non "none") pour que les
+   animations en "forwards" aboutissent à leur état final. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Sans ScrollSmoother : un transform/will-change sur #smooth-content ferait
+     de lui le repère des éléments épinglés (position: fixed) et les ferait trembler */
+  #smooth-content {
+    will-change: auto;
+  }
+
+  /* Compétences : section dans le flux normal, toutes les compétences visibles */
+  #competences,
+  #competences.skills-section {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
   }
 }
